@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>News Search App</title>
+    <title>News App</title>
     <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
     <style>
         body {
@@ -21,131 +21,49 @@
             margin: 0 auto;
         }
         
-        .search-section {
-            background: var(--tg-theme-secondary-bg-color, #f8f9fa);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        .input-group {
-            margin-bottom: 15px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: var(--tg-theme-text-color, #000000);
-        }
-        
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid var(--tg-theme-hint-color, #e0e0e0);
-            border-radius: 8px;
-            font-size: 16px;
-            background: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #000000);
-            box-sizing: border-box;
-        }
-        
-        input[type="text"]:focus {
-            outline: none;
-            border-color: var(--tg-theme-button-color, #007AFF);
-        }
-        
-        .search-btn {
-            background: var(--tg-theme-button-color, #007AFF);
-            color: var(--tg-theme-button-text-color, #ffffff);
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 10px;
-        }
-        
-        .search-btn:hover {
-            opacity: 0.8;
-        }
-        
-        .search-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        .news-list {
-            background: var(--tg-theme-secondary-bg-color, #f8f9fa);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
         .news-item {
-            padding: 12px 0;
-            border-bottom: 1px solid var(--tg-theme-hint-color, #e0e0e0);
+            background: var(--tg-theme-secondary-bg-color, #f8f9fa);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        
-        .news-item:last-child {
-            border-bottom: none;
+            transition: transform 0.2s;
         }
         
         .news-item:hover {
-            background-color: var(--tg-theme-bg-color, #ffffff);
-            border-radius: 8px;
-            padding: 12px;
-            margin: 0 -12px;
-        }
-        
-        .news-number {
-            font-weight: 600;
-            color: var(--tg-theme-button-color, #007AFF);
-            margin-right: 8px;
+            transform: translateY(-2px);
         }
         
         .news-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
             color: var(--tg-theme-text-color, #000000);
-            text-decoration: none;
             line-height: 1.4;
         }
         
-        .news-title:hover {
-            text-decoration: underline;
-        }
-        
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            margin: 20px 0;
-        }
-        
-        .pagination button {
-            background: var(--tg-theme-button-color, #007AFF);
-            color: var(--tg-theme-button-text-color, #ffffff);
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
+        .news-description {
             font-size: 14px;
+            color: var(--tg-theme-hint-color, #999999);
+            margin-bottom: 12px;
+            line-height: 1.5;
         }
         
-        .pagination button:disabled {
-            background: var(--tg-theme-hint-color, #cccccc);
-            cursor: not-allowed;
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--tg-theme-hint-color, #999999);
         }
         
-        .pagination .page-info {
-            margin: 0 10px;
-            font-weight: 600;
-            color: var(--tg-theme-text-color, #000000);
+        .news-source {
+            font-weight: 500;
+        }
+        
+        .news-time {
+            font-style: italic;
         }
         
         .loading {
@@ -165,11 +83,20 @@
             text-align: center;
         }
         
-        .no-results {
-            display: none;
-            text-align: center;
-            padding: 40px;
-            color: var(--tg-theme-hint-color, #999999);
+        .refresh-btn {
+            background: var(--tg-theme-button-color, #007AFF);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+        }
+        
+        .refresh-btn:hover {
+            opacity: 0.8;
         }
         
         @media (max-width: 480px) {
@@ -177,247 +104,143 @@
                 padding: 10px;
             }
             
-            .pagination {
-                flex-wrap: wrap;
+            .news-title {
+                font-size: 16px;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🔍 News Search</h1>
-        
-        <div class="search-section">
-
-            
-            <div class="input-group">
-                <label for="searchQuery">Search Query:</label>
-                <input type="text" id="searchQuery" placeholder="Enter search terms (e.g., technology, sports, politics)" />
-            </div>
-            
-            <button class="search-btn" onclick="searchNews()" id="searchBtn">
-                🔍 Search News
-            </button>
-        </div>
+        <h1>📰 Latest News</h1>
         
         <div class="loading" id="loading">
-            <p>Searching for news...</p>
+            <p>Loading latest news...</p>
         </div>
         
         <div class="error" id="error">
-            <p id="errorMessage">Failed to load news. Please try again.</p>
+            <p>Failed to load news. Please try again.</p>
         </div>
         
-        <div class="no-results" id="noResults">
-            <p>No news articles found for your search query.</p>
+        <div id="news-container">
+            <!-- News items will be inserted here -->
         </div>
         
-        <div class="news-list" id="newsList" style="display: none;">
-            <div id="newsContainer">
-                <!-- News items will be inserted here -->
-            </div>
-            
-            <div class="pagination" id="pagination">
-                <button onclick="previousPage()" id="prevBtn" disabled>← Previous</button>
-                <span class="page-info" id="pageInfo">Page 1</span>
-                <button onclick="nextPage()" id="nextBtn">Next →</button>
-            </div>
-        </div>
+        <button class="refresh-btn" onclick="fetchNews()" style="display: none;" id="refresh-btn">
+            🔄 Refresh News
+        </button>
     </div>
 
     <script>
         // Initialize Eitaa Web App
         const tg = window.Eitaa.WebApp;
         
-        // Global variables
-        let currentPage = 1;
-        let totalResults = 0;
-        let currentQuery = '';
-        let currentApiKey = '';
-        const pageSize = 20;
+        // Configuration
+        const API_KEY = '7639a779e16f498bae31962a13d7c806';
+        const COUNTRY = 'us';
+        const API_URL = 'https://newsapi.org/v2/top-headlines?country=us&apiKey=7639a779e16f498bae31962a13d7c806';
         
-        // Get API key from URL parameter
-        const urlParams = new URLSearchParams(window.location.search);
-        currentApiKey = urlParams.get("apiKey") || "";
-
         // Set up the main button
-        tg.MainButton.text = "Search News";
+        tg.MainButton.text = "Get Latest News";
         tg.MainButton.show();
         
         // Main button click handler
-        tg.MainButton.onClick(searchNews);
+        tg.MainButton.onClick(fetchNews);
         
-        // Search news function
-        async function searchNews(page = 1) {
-            const query = document.getElementById("searchQuery").value.trim();
-            
-            if (!currentApiKey) {
-                showError("NewsAPI key is missing. Please provide it in the URL.");
-                return;
-            }
-            
-            if (!query) {
-                showError("Please enter a search query");
-                return;
-            }
-
-            currentQuery = query;
-            currentPage = page;
-            
+        // Fetch news function
+        async function fetchNews() {
             const loading = document.getElementById('loading');
             const error = document.getElementById('error');
-            const noResults = document.getElementById('noResults');
-            const newsList = document.getElementById('newsList');
-            const searchBtn = document.getElementById('searchBtn');
+            const newsContainer = document.getElementById('news-container');
+            const refreshBtn = document.getElementById('refresh-btn');
             
             // Show loading state
             loading.style.display = 'block';
             error.style.display = 'none';
-            noResults.style.display = 'none';
-            newsList.style.display = 'none';
-            searchBtn.disabled = true;
+            newsContainer.innerHTML = '';
+            refreshBtn.style.display = 'none';
             
             // Update main button
-            tg.MainButton.text = "Searching...";
+            tg.MainButton.text = "Loading...";
             tg.MainButton.disable();
             
             try {
-                const apiUrl = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&page=${page}&pageSize=${pageSize}&apiKey=${apiKey}`;
-                const response = await fetch(apiUrl);
+                const response = await fetch(API_URL);
                 
                 if (!response.ok) {
-                    if (response.status === 401) {
-                        throw new Error('Invalid API key. Please check your NewsAPI key.');
-                    } else if (response.status === 429) {
-                        throw new Error('API rate limit exceeded. Please try again later.');
-                    } else {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 
                 const data = await response.json();
                 
                 if (data.articles && data.articles.length > 0) {
-                    totalResults = data.totalResults;
-                    displayNews(data.articles);
-                    updatePagination();
-                    
-                    // Show news list
+                    // Clear loading
                     loading.style.display = 'none';
-                    newsList.style.display = 'block';
+                    
+                    // Display news articles
+                    data.articles.slice(0, 10).forEach(article => {
+                        const newsItem = createNewsItem(article);
+                        newsContainer.appendChild(newsItem);
+                    });
+                    
+                    // Show refresh button
+                    refreshBtn.style.display = 'block';
+                    
+                    // Update main button
+                    tg.MainButton.text = "Refresh News";
+                    tg.MainButton.enable();
                     
                     // Provide haptic feedback
                     tg.HapticFeedback.notificationOccurred('success');
                 } else {
-                    // No results found
-                    loading.style.display = 'none';
-                    noResults.style.display = 'block';
+                    throw new Error('No news articles found');
                 }
-                
-                // Update main button
-                tg.MainButton.text = "Search Again";
-                tg.MainButton.enable();
-                searchBtn.disabled = false;
                 
             } catch (err) {
                 console.error('Error fetching news:', err);
-                showError(err.message);
+                
+                // Show error state
+                loading.style.display = 'none';
+                error.style.display = 'block';
                 
                 // Update main button
                 tg.MainButton.text = "Try Again";
                 tg.MainButton.enable();
-                searchBtn.disabled = false;
                 
                 // Provide haptic feedback
                 tg.HapticFeedback.notificationOccurred('error');
             }
         }
         
-        // Display news articles
-        function displayNews(articles) {
-            const newsContainer = document.getElementById('newsContainer');
-            newsContainer.innerHTML = '';
+        // Create news item element
+        function createNewsItem(article) {
+            const newsItem = document.createElement('div');
+            newsItem.className = 'news-item';
             
-            articles.forEach((article, index) => {
-                const newsItem = document.createElement('div');
-                newsItem.className = 'news-item';
-                
-                const itemNumber = (currentPage - 1) * pageSize + index + 1;
-                const title = article.title || 'No title';
-                const url = article.url || '#';
-                
-                newsItem.innerHTML = `
-                    <span class="news-number">${itemNumber}.</span>
-                    <a href="${url}" class="news-title" target="_blank">${title}</a>
-                `;
-                
-                // Add click handler
-                newsItem.addEventListener('click', (e) => {
-                    if (e.target.tagName !== 'A' && article.url) {
-                        tg.openLink(article.url);
-                        tg.HapticFeedback.impactOccurred('light');
-                    }
-                });
-                
-                newsContainer.appendChild(newsItem);
+            const title = article.title || 'No title';
+            const description = article.description || 'No description available';
+            const source = article.source?.name || 'Unknown source';
+            const publishedAt = new Date(article.publishedAt).toLocaleDateString();
+            
+            newsItem.innerHTML = `
+                <div class="news-title">${title}</div>
+                <div class="news-description">${description}</div>
+                <div class="news-meta">
+                    <span class="news-source">${source}</span>
+                    <span class="news-time">${publishedAt}</span>
+                </div>
+            `;
+            
+            // Add click handler to open article
+            newsItem.addEventListener('click', () => {
+                if (article.url) {
+                    tg.openLink(article.url);
+                    tg.HapticFeedback.impactOccurred('light');
+                }
             });
-        }
-        
-        // Update pagination controls
-        function updatePagination() {
-            const pageInfo = document.getElementById('pageInfo');
-            const prevBtn = document.getElementById('prevBtn');
-            const nextBtn = document.getElementById('nextBtn');
             
-            const totalPages = Math.ceil(totalResults / pageSize);
-            
-            pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
-            prevBtn.disabled = currentPage <= 1;
-            nextBtn.disabled = currentPage >= totalPages;
+            return newsItem;
         }
-        
-        // Previous page function
-        function previousPage() {
-            if (currentPage > 1) {
-                searchNews(currentPage - 1);
-            }
-        }
-        
-        // Next page function
-        function nextPage() {
-            const totalPages = Math.ceil(totalResults / pageSize);
-            if (currentPage < totalPages) {
-                searchNews(currentPage + 1);
-            }
-        }
-        
-        // Show error function
-        function showError(message) {
-            const loading = document.getElementById('loading');
-            const error = document.getElementById('error');
-            const errorMessage = document.getElementById('errorMessage');
-            const noResults = document.getElementById('noResults');
-            const newsList = document.getElementById('newsList');
-            
-            loading.style.display = 'none';
-            noResults.style.display = 'none';
-            newsList.style.display = 'none';
-            errorMessage.textContent = message;
-            error.style.display = 'block';
-        }
-        
-        // Handle Enter key in search inputs
-        document.getElementById('apiKey').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                searchNews();
-            }
-        });
-        
-        document.getElementById('searchQuery').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                searchNews();
-            }
-        });
         
         // Set theme colors
         tg.setHeaderColor(tg.themeParams.secondary_bg_color || '#f8f9fa');
@@ -431,6 +254,11 @@
         
         // Notify Eitaa that the app is ready
         tg.ready();
+        
+        // Auto-load news on startup
+        window.addEventListener('load', function() {
+            setTimeout(fetchNews, 500);
+        });
     </script>
 </body>
 </html>
