@@ -198,6 +198,7 @@
                 
             } catch (err) {
                 console.error('Error fetching news:', err);
+                error.innerHTML = `<p>Failed to load news: ${err.message}</p>`;
                 
                 // Show error state
                 loading.style.display = 'none';
