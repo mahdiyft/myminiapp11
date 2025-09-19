@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Search App</title>
+    <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-section {
+            background: var(--tg-theme-secondary-bg-color, #f8f9fa);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--tg-theme-text-color, #000000);
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--tg-theme-hint-color, #e0e0e0);
+            border-radius: 8px;
+            font-size: 16px;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            box-sizing: border-box;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--tg-theme-button-color, #007AFF);
+        }
+        
+        .search-btn {
+            background: var(--tg-theme-button-color, #007AFF);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .search-btn:hover {
+            opacity: 0.8;
+        }
+        
+        .search-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .news-list {
+            background: var(--tg-theme-secondary-bg-color, #f8f9fa);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .news-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--tg-theme-hint-color, #e0e0e0);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .news-item:last-child {
+            border-bottom: none;
+        }
+        
+        .news-item:hover {
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 0 -12px;
+        }
+        
+        .news-number {
+            font-weight: 600;
+            color: var(--tg-theme-button-color, #007AFF);
+            margin-right: 8px;
+        }
+        
+        .news-title {
+            color: var(--tg-theme-text-color, #000000);
+            text-decoration: none;
+            line-height: 1.4;
+        }
+        
+        .news-title:hover {
+            text-decoration: underline;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .pagination button {
+            background: var(--tg-theme-button-color, #007AFF);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .pagination button:disabled {
+            background: var(--tg-theme-hint-color, #cccccc);
+            cursor: not-allowed;
+        }
+        
+        .pagination .page-info {
+            margin: 0 10px;
+            font-weight: 600;
+            color: var(--tg-theme-text-color, #000000);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: var(--tg-theme-hint-color, #999999);
+        }
+        
+        .error {
+            display: none;
+            padding: 20px;
+            background: #ffebee;
+            color: #c62828;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: var(--tg-theme-hint-color, #999999);
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 News Search</h1>
+        
+        <div class="search-section">
+
+            
+            <div class="input-group">
+                <label for="searchQuery">Search Query:</label>
+                <input type="text" id="searchQuery" placeholder="Enter search terms (e.g., technology, sports, politics)" />
+            </div>
+            
+            <button class="search-btn" onclick="searchNews()" id="searchBtn">
+                🔍 Search News
+            </button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <p>Searching for news...</p>
+        </div>
+        
+        <div class="error" id="error">
+            <p id="errorMessage">Failed to load news. Please try again.</p>
+        </div>
+        
+        <div class="no-results" id="noResults">
+            <p>No news articles found for your search query.</p>
+        </div>
+        
+        <div class="news-list" id="newsList" style="display: none;">
+            <div id="newsContainer">
+                <!-- News items will be inserted here -->
+            </div>
+            
+            <div class="pagination" id="pagination">
+                <button onclick="previousPage()" id="prevBtn" disabled>← Previous</button>
+                <span class="page-info" id="pageInfo">Page 1</span>
+                <button onclick="nextPage()" id="nextBtn">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Eitaa Web App
+        const tg = window.Eitaa.WebApp;
+        
+        // Global variables
+        let currentPage = 1;
+        let totalResults = 0;
+        let currentQuery = '';
+        let currentApiKey = '';
+        const pageSize = 20;
+        
+        // Get API key from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        currentApiKey = urlParams.get("apiKey") || "";
+
+        // Set up the main button
+        tg.MainButton.text = "Search News";
+        tg.MainButton.show();
+        
+        // Main button click handler
+        tg.MainButton.onClick(searchNews);
+        
+        // Search news function
+        async function searchNews(page = 1) {
+            const query = document.getElementById("searchQuery").value.trim();
+            
+            if (!currentApiKey) {
+                showError("NewsAPI key is missing. Please provide it in the URL.");
+                return;
+            }
+            
+            if (!query) {
+                showError("Please enter a search query");
+                return;
+            }
+
+            currentQuery = query;
+            currentPage = page;
+            
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const noResults = document.getElementById('noResults');
+            const newsList = document.getElementById('newsList');
+            const searchBtn = document.getElementById('searchBtn');
+            
+            // Show loading state
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            noResults.style.display = 'none';
+            newsList.style.display = 'none';
+            searchBtn.disabled = true;
+            
+            // Update main button
+            tg.MainButton.text = "Searching...";
+            tg.MainButton.disable();
+            
+            try {
+                const apiUrl = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&page=${page}&pageSize=${pageSize}&apiKey=${apiKey}`;
+                const response = await fetch(apiUrl);
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error('Invalid API key. Please check your NewsAPI key.');
+                    } else if (response.status === 429) {
+                        throw new Error('API rate limit exceeded. Please try again later.');
+                    } else {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                }
+                
+                const data = await response.json();
+                
+                if (data.articles && data.articles.length > 0) {
+                    totalResults = data.totalResults;
+                    displayNews(data.articles);
+                    updatePagination();
+                    
+                    // Show news list
+                    loading.style.display = 'none';
+                    newsList.style.display = 'block';
+                    
+                    // Provide haptic feedback
+                    tg.HapticFeedback.notificationOccurred('success');
+                } else {
+                    // No results found
+                    loading.style.display = 'none';
+                    noResults.style.display = 'block';
+                }
+                
+                // Update main button
+                tg.MainButton.text = "Search Again";
+                tg.MainButton.enable();
+                searchBtn.disabled = false;
+                
+            } catch (err) {
+                console.error('Error fetching news:', err);
+                showError(err.message);
+                
+                // Update main button
+                tg.MainButton.text = "Try Again";
+                tg.MainButton.enable();
+                searchBtn.disabled = false;
+                
+                // Provide haptic feedback
+                tg.HapticFeedback.notificationOccurred('error');
+            }
+        }
+        
+        // Display news articles
+        function displayNews(articles) {
+            const newsContainer = document.getElementById('newsContainer');
+            newsContainer.innerHTML = '';
+            
+            articles.forEach((article, index) => {
+                const newsItem = document.createElement('div');
+                newsItem.className = 'news-item';
+                
+                const itemNumber = (currentPage - 1) * pageSize + index + 1;
+                const title = article.title || 'No title';
+                const url = article.url || '#';
+                
+                newsItem.innerHTML = `
+                    <span class="news-number">${itemNumber}.</span>
+                    <a href="${url}" class="news-title" target="_blank">${title}</a>
+                `;
+                
+                // Add click handler
+                newsItem.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'A' && article.url) {
+                        tg.openLink(article.url);
+                        tg.HapticFeedback.impactOccurred('light');
+                    }
+                });
+                
+                newsContainer.appendChild(newsItem);
+            });
+        }
+        
+        // Update pagination controls
+        function updatePagination() {
+            const pageInfo = document.getElementById('pageInfo');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            const totalPages = Math.ceil(totalResults / pageSize);
+            
+            pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+        }
+        
+        // Previous page function
+        function previousPage() {
+            if (currentPage > 1) {
+                searchNews(currentPage - 1);
+            }
+        }
+        
+        // Next page function
+        function nextPage() {
+            const totalPages = Math.ceil(totalResults / pageSize);
+            if (currentPage < totalPages) {
+                searchNews(currentPage + 1);
+            }
+        }
+        
+        // Show error function
+        function showError(message) {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+            const noResults = document.getElementById('noResults');
+            const newsList = document.getElementById('newsList');
+            
+            loading.style.display = 'none';
+            noResults.style.display = 'none';
+            newsList.style.display = 'none';
+            errorMessage.textContent = message;
+            error.style.display = 'block';
+        }
+        
+        // Handle Enter key in search inputs
+        document.getElementById('apiKey').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchNews();
+            }
+        });
+        
+        document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchNews();
+            }
+        });
+        
+        // Set theme colors
+        tg.setHeaderColor(tg.themeParams.secondary_bg_color || '#f8f9fa');
+        tg.setBackgroundColor(tg.themeParams.bg_color || '#ffffff');
+        
+        // Enable vertical swipes for better UX
+        tg.enableVerticalSwipes();
+        
+        // Expand the app to full height
+        tg.expand();
+        
+        // Notify Eitaa that the app is ready
+        tg.ready();
+    </script>
+</body>
+</html>
